@@ -1,0 +1,57 @@
+[
+  {
+    "id": "KB-01",
+    "servicio": "correo",
+    "titulo": "Acceso al correo corporativo",
+    "texto": "No puedo entrar a mi correo electrónico. Mi buzón rechaza el inicio de sesión y no puedo leer mensajes. No puedo acceder al buzón corporativo. Tengo problemas para ingresar a la bandeja de entrada del correo institucional.",
+    "pasos": [
+      "Comprobar conexión a internet y el estado general del servicio.",
+      "Abrir el portal corporativo autorizado en una ventana privada.",
+      "Si el acceso sigue bloqueado, solicitar recuperación de cuenta a la mesa de ayuda por el canal verificado. Nunca compartir contraseñas ni códigos MFA."
+    ]
+  },
+  {
+    "id": "KB-02",
+    "servicio": "vpn",
+    "titulo": "Conexión remota VPN",
+    "texto": "No puedo conectarme a la VPN. El acceso remoto a la red de la empresa se desconecta desde mi casa.",
+    "pasos": [
+      "Comprobar la conexión local a internet.",
+      "Verificar que el cliente VPN corporativo esté abierto y actualizado.",
+      "Reconectar una vez y anotar el mensaje de error. No desactivar controles de seguridad."
+    ]
+  },
+  {
+    "id": "KB-03",
+    "servicio": "impresora",
+    "titulo": "Impresión de documentos",
+    "texto": "La impresora no imprime documentos. Los trabajos quedan en la cola de impresión y no salen hojas.",
+    "pasos": [
+      "Revisar papel, alimentación eléctrica y mensajes del panel.",
+      "Comprobar que la impresora corporativa seleccionada sea la correcta.",
+      "Reintentar una vez. Si persiste, informar el identificador del equipo y el error a soporte."
+    ]
+  },
+  {
+    "id": "KB-04",
+    "servicio": "archivos",
+    "titulo": "Acceso a carpetas compartidas",
+    "texto": "No puedo abrir una carpeta compartida. Aparece acceso denegado a los archivos del equipo o unidad de red.",
+    "pasos": [
+      "Confirmar conexión a la red corporativa o VPN.",
+      "Verificar la ruta de la carpeta con el propietario del recurso.",
+      "Solicitar los permisos al responsable. No modificar permisos ni compartir credenciales."
+    ]
+  },
+  {
+    "id": "KB-05",
+    "servicio": "seguridad",
+    "titulo": "Posible incidente de seguridad",
+    "texto": "Recibí un correo de phishing, un enlace sospechoso o una solicitud de contraseña. Sospecho robo de cuenta o malware.",
+    "pasos": [
+      "Dejar de interactuar con el mensaje, enlace o archivo sospechoso.",
+      "Contactar de inmediato al equipo de seguridad por el canal oficial.",
+      "Informar hora y descripción sin reenviar archivos peligrosos. No compartir credenciales."
+    ]
+  }
+]

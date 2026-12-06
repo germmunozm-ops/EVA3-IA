@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observabilidad · Agente de soporte interno</title>
+<style>
+:root{color-scheme:light;--ink:#132d32;--soft:#52656a;--accent:#006f64;--bg:#f2f5f3;--line:#d8e0dd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+header{background:#102e32;color:white;padding:36px max(5vw,24px) 27px}header p{color:#b5d7ce;margin:8px 0}
+h1{font-size:clamp(30px,4vw,54px);letter-spacing:-.04em;margin:0}main{max-width:1380px;margin:auto;padding:25px}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,input{background:white;border:1px solid #a9bab6;border-radius:5px;padding:8px;font:inherit;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px;margin:22px 0}
+.metric{background:white;border-top:3px solid var(--accent);padding:14px}.metric strong{display:block;font-size:28px;letter-spacing:-.04em}.metric span{font-size:13px;color:var(--soft)}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pane{background:white;padding:18px}.pane h2,h2{font-size:20px;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:minmax(80px,115px) 1fr 68px;gap:7px;align-items:center;margin:8px 0;font-size:13px}.track{background:#ecf1ef;height:12px;border-radius:2px}.fill{background:var(--accent);height:100%;border-radius:2px}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.table{margin-top:24px;overflow:auto;background:white;padding:18px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--soft)}details summary{cursor:pointer;color:var(--accent)}details ol{padding-left:18px}.warning{color:#9d4120;font-weight:650}.meta,.description{font-size:13px;color:var(--soft);margin:10px 0}.description{max-width:100ch;line-height:1.55}
+@media(max-width:720px){.panes{grid-template-columns:1fr}}@media print{header,main{padding:12px}.table{display:none}}
+</style>
+<header><h1>Observabilidad del agente</h1><p>Mesa de ayuda interna · Evaluación Parcial 3</p></header>
+<main><div class="controls">
+<label>Categoría<select id="group"><option value="">Todas</option></select></label>
+<label>Escenario<select id="scenario"><option value="">Todos</option></select></label>
+<label>Resultado<select id="state"><option value="">Todos</option><option value="desvio">Desvío</option><option value="degradado">Consulta degradada</option><option value="rechazo">Validación rechazada</option></select></label>
+</div><p id="meta" class="meta"></p><section class="metrics" id="metrics" aria-label="Indicadores"></section>
+<div class="panes"><section class="pane"><h2>Latencia p95 por escenario válido</h2><div id="latency"></div></section>
+<section class="pane"><h2>Latencia p95 por nodo</h2><div id="nodes"></div><p class="description">Los nodos se miden por separado. La latencia total también incluye trabajo del grafo y del checkpointer.</p></section></div>
+<section class="table"><h2>Trazas por turno</h2><table><thead><tr><th>ID de traza</th><th>Escenario</th><th>Acción esperada</th><th>Acción real</th><th>Regla</th><th>Señal</th><th>Latencia</th><th>CPU</th><th>Nodos</th></tr></thead><tbody id="rows"></tbody></table></section>
+<p class="description">Exactitud = acción, prioridad y artículo coincidentes entre los turnos válidos, cuando aplican. Consistencia = escenarios con la misma salida en todas sus repeticiones visibles, entre escenarios con al menos dos. Los rechazos esperados se cuentan por separado. CPU = tiempo de proceso, incluidas sus hebras. Los filtros recalculan sobre el subconjunto visible.</p></main>
+<script id="dataset" type="application/json">__TELEMETRY_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('dataset').textContent);
+const byId=id=>document.getElementById(id);
+const controls=['group','scenario','state'].map(byId);
+function element(tag,value,cls){const x=document.createElement(tag);if(value!==undefined)x.textContent=value;if(cls)x.className=cls;return x}
+function options(control,values){for(const value of values){const item=element('option',value);item.value=value;control.append(item)}}
+options(controls[0],[...new Set(data.trazas.map(r=>r.categoria))].sort());
+options(controls[1],[...new Set(data.trazas.map(r=>r.escenario))].sort());
+const fmt=new Intl.NumberFormat('es-CL',{maximumFractionDigits:2});
+const num=value=>value==null?'—':fmt.format(value);
+const ratio=(a,b)=>b?num(a/b*100)+' %':'—';
+const p=(items,q)=>items.length?[...items].sort((a,b)=>a-b)[Math.ceil(q*items.length)-1]:null;
+function groupBy(rows,key){const g=new Map();for(const r of rows){const k=key(r);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}return g}
+function bars(target,entries){const e=byId(target);e.replaceChildren();const max=Math.max(...entries.map(a=>a[1]),1);
+for(const [name,value] of entries){const row=element('div',undefined,'bar');const track=element('div',undefined,'track');const fill=element('div',undefined,'fill');fill.style.width=(100*value/max)+'%';track.append(fill);row.append(element('span',name),track,element('b',num(value)+' ms'));e.append(row)}
+if(!entries.length)e.append(element('p','Sin datos para este filtro.','meta'))}
+function show(){
+const [group,scenario,state]=controls.map(x=>x.value);
+const rows=data.trazas.filter(r=>(!group||r.categoria===group)&&(!scenario||r.escenario===scenario)&&(!state||(state==='desvio'&&!r.coincide)||(state==='degradado'&&r.degradado)||(state==='rechazo'&&r.resultado.error==='entrada_invalida')));
+const valid=rows.filter(r=>!r.esperado.error);
+const groups=groupBy(rows,r=>r.escenario);
+const repeated=[...groups.values()].filter(x=>x.length>=2);
+const stable=repeated.filter(x=>new Set(x.map(r=>JSON.stringify(r.resultado))).size===1).length;
+const records=[
+['Exactitud',ratio(valid.filter(r=>r.coincide).length,valid.length)],['Consistencia',ratio(stable,repeated.length)],
+['Errores inesperados',ratio(valid.filter(r=>r.resultado.error).length,valid.length)],
+['Consultas degradadas',ratio(valid.filter(r=>r.degradado).length,valid.length)],
+['Latencia p50',num(p(valid.map(r=>r.latencia_ms),.50))+' ms'],['Latencia p95',num(p(valid.map(r=>r.latencia_ms),.95))+' ms'],
+['CPU p50',num(p(valid.map(r=>r.cpu_ms),.50))+' ms']];
+byId('meta').textContent='Ejecución '+data.ejecucion+' · '+rows.length+' de '+data.trazas.length+' turnos · '+valid.length+' respuestas esperadas · '+rows.filter(r=>r.esperado.error&&r.coincide).length+' rechazos esperados';
+byId('metrics').replaceChildren(...records.map(([label,value])=>{const item=element('div',undefined,'metric');item.append(element('strong',value),element('span',label));return item}));
+bars('latency',[...groupBy(valid,r=>r.escenario)].map(([name,items])=>[name,p(items.map(r=>r.latencia_ms),.95)]).sort((a,b)=>b[1]-a[1]));
+bars('nodes',[...groupBy(rows.flatMap(r=>r.nodos),r=>r.nodo)].map(([name,items])=>[name,p(items.map(r=>r.ms),.95)]).sort((a,b)=>b[1]-a[1]));
+byId('rows').replaceChildren(...rows.map(r=>{const tr=element('tr');const signal=!r.coincide?'desvío':r.degradado?'degradado':r.resultado.error?'rechazo esperado':'ok';
+for(const v of [r.id,r.escenario,r.esperado.accion||r.esperado.error,r.resultado.accion||r.resultado.error||'—',r.regla||'—',signal,num(r.latencia_ms)+' ms',num(r.cpu_ms)+' ms'])tr.append(element('td',v,v===signal&&signal!=='ok'?'warning':undefined));
+const d=element('details');d.append(element('summary',r.nodos.length+' etapas'));const list=element('ol');for(const n of r.nodos)list.append(element('li',n.nodo+' · '+num(n.ms)+' ms · '+n.resultado));
+list.append(element('li','Prioridad: '+(r.resultado.prioridad||'—')+' · Artículo: '+(r.resultado.articulo||'—')+' · Similitud: '+num(r.score)));
+d.append(list);const cell=element('td');cell.append(d);tr.append(cell);return tr}));
+}
+for(const c of controls)c.addEventListener('change',show);show();
+</script></html>

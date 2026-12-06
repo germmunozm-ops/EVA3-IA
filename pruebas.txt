@@ -1,0 +1,18 @@
+test_01_missing_data_and_continuity (test_agent.AgentTests.test_01_missing_data_and_continuity) ... ok
+test_02_adaptive_priority (test_agent.AgentTests.test_02_adaptive_priority) ... ok
+test_03_security (test_agent.AgentTests.test_03_security) ... ok
+test_04_unavailable (test_agent.AgentTests.test_04_unavailable) ... ok
+test_05_unknown_request (test_agent.AgentTests.test_05_unknown_request) ... ok
+test_06_semantic_paraphrase (test_agent.AgentTests.test_06_semantic_paraphrase) ... ok
+test_07_long_term_and_privacy (test_agent.AgentTests.test_07_long_term_and_privacy) ... ok
+test_08_restart (test_agent.AgentTests.test_08_restart) ... ok
+test_09_repeated_request (test_agent.AgentTests.test_09_repeated_request) ... ok
+test_10_bounded_history (test_agent.AgentTests.test_10_bounded_history) ... ok
+test_11_validate_input (test_agent.AgentTests.test_11_validate_input) ... ok
+test_degradation_and_validation_are_distinct (test_observabilidad.ObservabilityTests.test_degradation_and_validation_are_distinct) ... ok
+test_filtered_trace_and_article_regression (test_observabilidad.ObservabilityTests.test_filtered_trace_and_article_regression) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.380s
+
+OK

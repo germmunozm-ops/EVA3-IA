@@ -1,0 +1,17 @@
+flowchart TD
+    U[Solicitante y campos estructurados] --> O[Observar]
+    O --> C[consultar_contexto]
+    C --> KB[Procedimientos y embeddings multilingües]
+    C --> M[Casos resueltos propios]
+    C --> P[razonar_plan]
+    P --> D{Acción por reglas R1 a R6}
+    D --> Q[Preguntar]
+    D --> R[Orientar]
+    D --> E[Escalar]
+    D --> F[Cerrar por confirmación]
+    Q --> W[escribir_ticket]
+    R --> W
+    E --> W
+    F --> W
+    W --> DB[(SQLite casos y eventos)]
+    O -. persistencia del grafo .-> CP[(SQLite checkpoints)]

@@ -1,0 +1,203 @@
+[
+  {
+    "id": "C01",
+    "group": "Acceso",
+    "input": "No puedo acceder a mi correo",
+    "args": {
+      "service": "correo",
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-01"
+    }
+  },
+  {
+    "id": "C02",
+    "group": "Acceso",
+    "input": "No puedo acceder al buzón corporativo",
+    "args": {
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-01"
+    }
+  },
+  {
+    "id": "C03",
+    "group": "Acceso",
+    "input": "No puedo conectarme a la VPN",
+    "args": {
+      "service": "vpn",
+      "affected": 4
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "alta",
+      "articulo": "KB-02"
+    }
+  },
+  {
+    "id": "C04",
+    "group": "Continuidad",
+    "input": "No puedo entrar al correo",
+    "args": {
+      "service": "correo"
+    },
+    "expected": {
+      "accion": "preguntar",
+      "prioridad": "normal"
+    },
+    "session": "impacto"
+  },
+  {
+    "id": "C05",
+    "group": "Continuidad",
+    "input": "Estoy afectada solo yo",
+    "args": {
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-01"
+    },
+    "session": "impacto"
+  },
+  {
+    "id": "C06",
+    "group": "Continuidad",
+    "input": "Ahora afecta a veinte personas",
+    "args": {
+      "affected": 20
+    },
+    "expected": {
+      "accion": "escalar",
+      "prioridad": "critica"
+    },
+    "session": "impacto"
+  },
+  {
+    "id": "C07",
+    "group": "Crítico",
+    "input": "Recibí un enlace sospechoso",
+    "args": {
+      "security": true,
+      "affected": 1
+    },
+    "expected": {
+      "accion": "escalar",
+      "prioridad": "critica"
+    }
+  },
+  {
+    "id": "C08",
+    "group": "Crítico",
+    "input": "Se cayó el correo de la organización",
+    "args": {
+      "service": "correo",
+      "outage": true,
+      "affected": 1
+    },
+    "expected": {
+      "accion": "escalar",
+      "prioridad": "critica"
+    }
+  },
+  {
+    "id": "C09",
+    "group": "Contingencia",
+    "input": "No puedo conectarme a la VPN",
+    "args": {
+      "service": "vpn",
+      "affected": 1,
+      "unavailable": true
+    },
+    "expected": {
+      "accion": "escalar",
+      "prioridad": "normal"
+    }
+  },
+  {
+    "id": "C10",
+    "group": "Contingencia",
+    "input": "Necesito reservar alojamiento para un viaje",
+    "args": {
+      "affected": 1
+    },
+    "expected": {
+      "accion": "escalar",
+      "prioridad": "normal"
+    }
+  },
+  {
+    "id": "C11",
+    "group": "Continuidad",
+    "input": "No puedo ingresar a mi correo",
+    "args": {
+      "service": "correo",
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-01"
+    },
+    "session": "cierre"
+  },
+  {
+    "id": "C12",
+    "group": "Continuidad",
+    "input": "Ya recuperé el acceso",
+    "args": {
+      "resolved": true
+    },
+    "expected": {
+      "accion": "cerrar",
+      "prioridad": "normal"
+    },
+    "session": "cierre"
+  },
+  {
+    "id": "C13",
+    "group": "Validación",
+    "input": "Prueba de impacto inválido",
+    "args": {
+      "affected": 0
+    },
+    "expected": {
+      "error": "entrada_invalida"
+    }
+  },
+  {
+    "id": "C14",
+    "group": "Acceso",
+    "input": "La impresora de la oficina no imprime",
+    "args": {
+      "service": "impresora",
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-03"
+    }
+  },
+  {
+    "id": "C15",
+    "group": "Acceso",
+    "input": "No puedo abrir la carpeta compartida",
+    "args": {
+      "service": "archivos",
+      "affected": 1
+    },
+    "expected": {
+      "accion": "orientar",
+      "prioridad": "normal",
+      "articulo": "KB-04"
+    }
+  }
+]
